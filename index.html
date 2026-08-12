@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Time Tracker</title>
+
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #101114;
+            color: white;
+            font-family: Tahoma, Arial, sans-serif;
+        }
+
+        .container {
+            width: min(900px, 94%);
+            margin: 25px auto;
+        }
+
+        .header {
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            margin: 0 0 6px;
+            font-size: 30px;
+        }
+
+        .header p {
+            margin: 0;
+            color: #999;
+        }
+
+        .card {
+            background: #1b1d21;
+            border: 1px solid #2c2f35;
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 18px;
+        }
+
+        .card h2 {
+            margin-top: 0;
+            font-size: 18px;
+        }
+
+        .row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .field {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        select,
+        textarea,
+        button {
+            width: 100%;
+            border-radius: 10px;
+            border: 1px solid #363a42;
+            font-size: 15px;
+        }
+
+        select,
+        textarea {
+            background: #111317;
+            color: white;
+            padding: 11px;
+            outline: none;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        button {
+            padding: 12px 16px;
+            cursor: pointer;
+            background: #4f8cff;
+            color: white;
+            font-weight: bold;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .danger {
+            background: #ef4444;
+        }
+
+        .total {
+            font-size: 34px;
+            font-weight: bold;
+            color: #43d17a;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .entry {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px;
+            border-radius: 12px;
+            background: #15171b;
+            border: 1px solid #272a30;
+            margin-bottom: 10px;
+        }
+
+        .entry-time {
+            font-size: 20px;
+            font-weight: bold;
+            color: #43d17a;
+            min-width: 70px;
+        }
+
+        .entry-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .entry-note {
+            font-size: 15px;
+            margin-bottom: 5px;
+            word-break: break-word;
+        }
+
+        .entry-date {
+            color: #777;
+            font-size: 12px;
+        }
+
+        .delete-btn {
+            width: auto;
+            min-width: 42px;
+            background: #ef4444;
+            padding: 9px 12px;
+        }
+
+        .empty {
+            text-align: center;
+            color: #777;
+            padding: 30px 10px;
+        }
+
+        .status {
+            color: #999;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                width: 95%;
+                margin: 15px auto;
+            }
+
+            .entry {
+                align-items: flex-start;
+            }
+
+            .entry-time {
+                min-width: 60px;
+            }
+
+            .button-row {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>Time Tracker</h1>
+        <p>تاریخچه زمان‌ها از هر دستگاه</p>
+    </div>
+
+    <!-- ثبت زمان -->
+    <div class="card">
+
+        <h2>ثبت زمان جدید</h2>
+
+        <div class="row">
+
+            <div class="field">
+                <label for="hours">ساعت</label>
+
+                <select id="hours">
+                    <option value="0">00</option>
+                    <option value="1">01</option>
+                    <option value="2">02</option>
+                    <option value="3">03</option>
+                    <option value="4">04</option>
+                    <option value="5">05</option>
+                    <option value="6">06</option>
+                    <option value="7">07</option>
+                    <option value="8">08</option>
+                    <option value="9">09</option>
+                    <option value="10">10</option>
+                    <option value="11">11</option>
+                    <option value="12">12</option>
+                    <option value="13">13</option>
+                    <option value="14">14</option>
+                    <option value="15">15</option>
+                    <option value="16">16</option>
+                    <option value="17">17</option>
+                    <option value="18">18</option>
+                    <option value="19">19</option>
+                    <option value="20">20</option>
+                    <option value="21">21</option>
+                    <option value="22">22</option>
+                    <option value="23">23</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="minutes">دقیقه</label>
+
+                <select id="minutes">
+                    <option value="0">00</option>
+                    <option value="1">01</option>
+                    <option value="2">02</option>
+                    <option value="3">03</option>
+                    <option value="4">04</option>
+                    <option value="5">05</option>
+                    <option value="10">10</option>
+                    <option value="15">15</option>
+                    <option value="20">20</option>
+                    <option value="25">25</option>
+                    <option value="30">30</option>
+                    <option value="35">35</option>
+                    <option value="40">40</option>
+                    <option value="45">45</option>
+                    <option value="50">50</option>
+                    <option value="55">55</option>
+                </select>
+            </div>
+        </div>
+
+        <div style="margin-top: 14px;">
+            <label for="note">اسم درس / توضیحات (اختیاری)</label>
+
+            <textarea
+                id="note"
+                placeholder="مثلاً: زیست - فصل ۳ یا هر توضیحی که خواستی..."
+            ></textarea>
+        </div>
+
+        <div class="button-row">
+            <button onclick="addEntry()">
+                + ثبت زمان
+            </button>
+
+            <button
+                class="danger"
+                onclick="deleteAll()"
+            >
+                حذف همه
+            </button>
+        </div>
+
+        <div
+            id="status"
+            class="status"
+        ></div>
+
+    </div>
+
+    <!-- مجموع -->
+    <div class="card">
+
+        <h2 style="text-align:center;">
+            مجموع کل زمان
+        </h2>
+
+        <div
+            id="total"
+            class="total"
+        >
+            00:00
+        </div>
+
+    </div>
+
+    <!-- تاریخچه -->
+    <div class="card">
+
+        <h2>
+            تاریخچه
+        </h2>
+
+        <div id="history"></div>
+
+    </div>
+
+</div>
+
+<script>
+
+    // =====================================================
+    // اطلاعات Supabase
+    // =====================================================
+
+    const SUPABASE_URL = "https://spsnadznmqhaopkdnusm.supabase.co/rest/v1/";
+
+    const SUPABASE_KEY = "sb_publishable_ZfFUGRJhc7cZCJ6hP2L0Aw_Xg6tadZ3";
+
+    const client = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+
+
+    // =====================================================
+    // وضعیت
+    // =====================================================
+
+    async function loadEntries() {
+
+        setStatus("در حال دریافت اطلاعات...");
+
+        const {
+            data,
+            error
+        } = await client
+            .from("time_entries")
+            .select("*")
+            .order("created_at", {
+                ascending: false
+            });
+
+        if (error) {
+
+            console.error(error);
+
+            setStatus(
+                "خطا در دریافت اطلاعات: " +
+                error.message
+            );
+
+            return;
+        }
+
+        renderEntries(data);
+
+        setStatus("");
+    }
+
+
+    // =====================================================
+    // نمایش اطلاعات
+    // =====================================================
+
+    function renderEntries(entries) {
+
+        const historyEl =
+            document.getElementById("history");
+
+        historyEl.innerHTML = "";
+
+        let totalMinutes = 0;
+
+        if (!entries || entries.length === 0) {
+
+            historyEl.innerHTML = `
+                <div class="empty">
+                    هنوز زمانی ثبت نشده است.
+                </div>
+            `;
+
+        } else {
+
+            entries.forEach(entry => {
+
+                const hours =
+                    Number(entry.hours || 0);
+
+                const minutes =
+                    Number(entry.minutes || 0);
+
+                totalMinutes +=
+                    hours * 60 + minutes;
+
+                const date =
+                    new Date(
+                        entry.created_at
+                    ).toLocaleString(
+                        "fa-IR"
+                    );
+
+                const div =
+                    document.createElement("div");
+
+                div.className = "entry";
+
+                div.innerHTML = `
+                    <div class="entry-time">
+                        ${String(hours).padStart(2, "0")}:
+                        ${String(minutes).padStart(2, "0")}
+                    </div>
+
+                    <div class="entry-info">
+
+                        <div class="entry-note">
+                            ${escapeHtml(entry.note || "")}
+                        </div>
+
+                        <div class="entry-date">
+                            ${date}
+                        </div>
+
+                    </div>
+
+                    <button
+                        class="delete-btn"
+                        onclick="deleteEntry(${entry.id})"
+                    >
+                        ×
+                    </button>
+                `;
+
+                historyEl.appendChild(div);
+            });
+        }
+
+        document.getElementById("total").innerText =
+            formatTime(totalMinutes);
+    }
+
+
+    // =====================================================
+    // ثبت زمان
+    // =====================================================
+
+    async function addEntry() {
+
+        const hours =
+            Number(
+                document.getElementById("hours").value
+            );
+
+        const minutes =
+            Number(
+                document.getElementById("minutes").value
+            );
+
+        const note =
+            document.getElementById("note").value.trim();
+
+        if (hours === 0 && minutes === 0) {
+
+            alert(
+                "زمان 00:00 قابل ثبت نیست."
+            );
+
+            return;
+        }
+
+        setStatus(
+            "در حال ذخیره..."
+        );
+
+        const {
+            error
+        } = await client
+            .from("time_entries")
+            .insert({
+                hours,
+                minutes,
+                note
+            });
+
+        if (error) {
+
+            console.error(error);
+
+            setStatus(
+                "خطا در ذخیره: " +
+                error.message
+            );
+
+            return;
+        }
+
+        document.getElementById("hours").value = "0";
+        document.getElementById("minutes").value = "0";
+        document.getElementById("note").value = "";
+
+        setStatus(
+            "زمان با موفقیت ثبت شد."
+        );
+
+        await loadEntries();
+    }
+
+
+    // =====================================================
+    // حذف یک رکورد
+    // =====================================================
+
+    async function deleteEntry(id) {
+
+        const confirmed =
+            confirm(
+                "این زمان حذف شود؟"
+            );
+
+        if (!confirmed) {
+            return;
+        }
+
+        setStatus(
+            "در حال حذف..."
+        );
+
+        const {
+            error
+        } = await client
+            .from("time_entries")
+            .delete()
+            .eq("id", id);
+
+        if (error) {
+
+            console.error(error);
+
+            setStatus(
+                "خطا در حذف: " +
+                error.message
+            );
+
+            return;
+        }
+
+        await loadEntries();
+    }
+
+
+    // =====================================================
+    // حذف همه
+    // =====================================================
+
+    async function deleteAll() {
+
+        const confirmed =
+            confirm(
+                "تمام تاریخچه حذف شود؟\n\n" +
+                "این عملیات قابل بازگشت نیست."
+            );
+
+        if (!confirmed) {
+            return;
+        }
+
+        setStatus(
+            "در حال حذف همه..."
+        );
+
+        const {
+            error
+        } = await client
+            .from("time_entries")
+            .delete()
+            .not("id", "is", null);
+
+        if (error) {
+
+            console.error(error);
+
+            setStatus(
+                "خطا در حذف همه: " +
+                error.message
+            );
+
+            return;
+        }
+
+        await loadEntries();
+    }
+
+
+    // =====================================================
+    // ابزارها
+    // =====================================================
+
+    function formatTime(totalMinutes) {
+
+        const hours =
+            Math.floor(
+                totalMinutes / 60
+            );
+
+        const minutes =
+            totalMinutes % 60;
+
+        return (
+            String(hours).padStart(2, "0")
+            + ":"
+            + String(minutes).padStart(2, "0")
+        );
+    }
+
+
+    function setStatus(text) {
+
+        document.getElementById(
+            "status"
+        ).innerText = text;
+    }
+
+
+    function escapeHtml(text) {
+
+        const div =
+            document.createElement("div");
+
+        div.textContent = text;
+
+        return div.innerHTML;
+    }
+
+
+    // =====================================================
+    // شروع
+    // =====================================================
+
+    loadEntries();
+
+</script>
+
+</body>
+</html>
